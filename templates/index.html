@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenCash AI — Dashboard Financiero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M9 14h10M14 9v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="14" cy="14" r="4" fill="currentColor" opacity="0.2"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-name">ZenCash</div>
+                <div class="brand-sub">AI Finance</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a class="nav-item active" data-section="dashboard" onclick="showSection('dashboard', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a class="nav-item" data-section="chat" onclick="showSection('chat', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Chat IA
+            </a>
+            <a class="nav-item" data-section="transactions" onclick="showSection('transactions', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                Historial
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span>Tema</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- DASHBOARD SECTION -->
+        <section id="section-dashboard" class="section active">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Resumen financiero inteligente</p>
+                </div>
+                <button class="btn-primary" onclick="showSection('chat', document.querySelector('[data-section=chat]'))">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Chat IA
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card balance">
+                    <div class="stat-label">Balance Total</div>
+                    <div class="stat-value" id="stat-balance">$0.00</div>
+                    <div class="stat-trend" id="stat-balance-trend"></div>
+                </div>
+                <div class="stat-card income">
+                    <div class="stat-label">Ingresos</div>
+                    <div class="stat-value" id="stat-income">$0.00</div>
+                    <div class="stat-icon">↑</div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-label">Gastos</div>
+                    <div class="stat-value" id="stat-expenses">$0.00</div>
+                    <div class="stat-icon">↓</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Flujo — 7 días</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Gastos por Categoría</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="donutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="chart-title">Transacciones Recientes</h3>
+                    <a onclick="showSection('transactions', document.querySelector('[data-section=transactions]'))" class="view-all">Ver todo →</a>
+                </div>
+                <div id="recent-transactions" class="transaction-list"></div>
+            </div>
+        </section>
+
+        <!-- CHAT SECTION -->
+        <section id="section-chat" class="section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Chat IA</h1>
+                    <p class="page-subtitle">Registra transacciones en lenguaje natural</p>
+                </div>
+            </div>
+
+            <div class="chat-layout">
+                <div class="chat-container">
+                    <div id="chat-messages" class="chat-messages">
+                        <div class="chat-welcome">
+                            <div class="welcome-icon">
+                                <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+                                    <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M9 14h10M14 9v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3>Hola, soy ZenCash AI</h3>
+                            <p>Cuéntame sobre tus gastos e ingresos y los registraré automáticamente.</p>
+                            <div class="examples-grid">
+                                <div class="example-chip" onclick="sendExample(this)">"Gasté $50 en comida"</div>
+                                <div class="example-chip" onclick="sendExample(this)">"Recibí $1000 de salario"</div>
+                                <div class="example-chip" onclick="sendExample(this)">"Pagué $200 de renta"</div>
+                                <div class="example-chip" onclick="sendExample(this)">"Compré libros por $80"</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="input-wrapper">
+                            <textarea 
+                                id="chat-input" 
+                                placeholder="Ej: Gasté $30 en gasolina..." 
+                                rows="1"
+                                onkeydown="handleChatKey(event)"
+                                oninput="autoResize(this)"
+                            ></textarea>
+                            <button class="send-btn" onclick="sendMessage()" id="send-btn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRANSACTIONS SECTION -->
+        <section id="section-transactions" class="section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Historial</h1>
+                    <p class="page-subtitle">Todas tus transacciones</p>
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn active" onclick="filterTransactions('all', this)">Todos</button>
+                    <button class="filter-btn" onclick="filterTransactions('income', this)">Ingresos</button>
+                    <button class="filter-btn" onclick="filterTransactions('expense', this)">Gastos</button>
+                </div>
+            </div>
+            <div class="card">
+                <div id="all-transactions" class="transaction-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
