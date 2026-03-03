@@ -8,7 +8,7 @@ class StreamingService:
     def __init__(self):
         self.client_id = os.getenv('SPOTIFY_CLIENT_ID')
         self.client_secret = os.getenv('SPOTIFY_CLIENT_SECRET')
-        self.redirect_uri = os.getenv('SPOTIFY_REDIRECT_URI')
+        self.redirect_uri = os.getenv('SPOTIFY_REDIRECT_URI', 'http://localhost:5000/callback/spotify')
         
     def get_focus_playlist(self, mood='focus'):
         """Obtener playlist para atmósfera de enfoque"""
@@ -16,31 +16,43 @@ class StreamingService:
             return None
             
         try:
+            # Usar playlists públicas sin necesidad de autenticación del usuario
             sp = spotipy.Spotify(
-                auth_manager=SpotifyOAuth(
+                client_credentials_manager=spotipy.SpotifyClientCredentials(
                     client_id=self.client_id,
-                    client_secret=self.client_secret,
-                    redirect_uri=self.redirect_uri,
-                    scope="user-read-playback-state user-modify-playback-state"
+                    client_secret=self.client_secret
                 )
             )
             
-            # Playlists predefinidas para diferentes estados de ánimo
-            playlists = {
-                'focus': '37i9dQZF1DX4OzrY981I1s',  # Focus Flow
-                'lofi': '37i9dQZF1DX4sWSpwq3LiO',   # Lofi Beats
-                'productivity': '37i9dQZF1DX8Uebhn9wzrS'  # Productivity Morning
+            # Buscar playlists públicas basadas en el mood
+            search_queries = {
+                'focus': 'focus study deep work',
+                'lofi': 'lofi beats chill study',
+                'productivity': 'productivity morning energy'
             }
             
-            playlist_id = playlists.get(mood, playlists['focus'])
-            playlist = sp.playlist(playlist_id)
+            query = search_queries.get(mood, search_queries['focus'])
+            results = sp.search(q=query, type='playlist', limit=5)
             
-            return {
-                'name': playlist['name'],
-                'url': playlist['external_urls']['spotify'],
-                'tracks': len(playlist['tracks']['items']),
-                'image': playlist['images'][0]['url'] if playlist['images'] else None
-            }
+            if results and results.get('playlists') and results['playlists'].get('items'):
+                # Filtrar elementos nulos y tomar el primero válido
+                valid_playlists = [p for p in results['playlists']['items'] if p is not None]
+                
+                if valid_playlists:
+                    playlist = valid_playlists[0]  # Tomar la primera playlist válida
+                    
+                    return {
+                        'name': playlist['name'],
+                        'url': playlist['external_urls']['spotify'],
+                        'tracks': playlist.get('tracks', {}).get('total', 0),
+                        'image': playlist['images'][0]['url'] if playlist.get('images') else None,
+                        'description': playlist['description'][:100] + '...' if playlist.get('description') else None
+                    }
+                else:
+                    return None
+            else:
+                return None
+                
         except Exception as e:
             print(f"Error en Spotify: {e}")
             return None
@@ -162,38 +174,3 @@ class CurrencyService:
             'COP': 'Peso Colombiano',
             'CLP': 'Peso Chileno'
         }
-
-class MusicSessionService:
-    def __init__(self, db_connection):
-        self.db = db_connection
-        
-    def create_music_session(self, playlist_type, playlist_url=None):
-        """Crear una sesión de música"""
-        try:
-            cursor = self.db.cursor()
-            query = """
-                INSERT INTO music_sessions (session_date, playlist_type, playlist_url)
-                VALUES (%s, %s, %s)
-            """
-            cursor.execute(query, (datetime.now().date(), playlist_type, playlist_url))
-            self.db.commit()
-            return cursor.lastrowid
-        except Exception as e:
-            print(f"Error creando sesión de música: {e}")
-            return None
-    
-    def get_today_session(self):
-        """Obtener la sesión de música de hoy"""
-        try:
-            cursor = self.db.cursor(dictionary=True)
-            query = """
-                SELECT * FROM music_sessions 
-                WHERE session_date = CURDATE()
-                ORDER BY created_at DESC
-                LIMIT 1
-            """
-            cursor.execute(query)
-            return cursor.fetchone()
-        except Exception as e:
-            print(f"Error obteniendo sesión de música: {e}")
-            return None

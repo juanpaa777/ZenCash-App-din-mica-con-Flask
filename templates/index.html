@@ -39,6 +39,14 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                 Historial
             </a>
+            <a class="nav-item" data-section="music" onclick="showSection('music', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                Música
+            </a>
+            <a class="nav-item" data-section="news" onclick="showSection('news', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"></path><circle cx="6" cy="6" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+                Noticias
+            </a>
         </nav>
 
         <div class="sidebar-footer">
@@ -176,6 +184,145 @@
             </div>
             <div class="card">
                 <div id="all-transactions" class="transaction-list"></div>
+            </div>
+        </section>
+
+        <!-- MUSIC SECTION -->
+        <section id="section-music" class="section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Música de Enfoque</h1>
+                    <p class="page-subtitle">Playlists para mejorar tu concentración</p>
+                </div>
+            </div>
+
+            <!-- Mood Selection -->
+            <div class="mood-selector">
+                <button class="mood-btn active" data-mood="focus" onclick="selectMood('focus', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    Enfoque
+                </button>
+                <button class="mood-btn" data-mood="lofi" onclick="selectMood('lofi', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2m0 0V7m0 12c0 1.105 1.343 2 3 2s3-.895 3-2m-6-9v9m0 0c0 1.105 1.343 2 3 2s3-.895 3-2"/></svg>
+                    Lo-fi
+                </button>
+                <button class="mood-btn" data-mood="productivity" onclick="selectMood('productivity', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 2-8z"/><path d="M13 2v7l9-5-9-5z"/></svg>
+                    Productividad
+                </button>
+            </div>
+
+            <!-- Playlist Player -->
+            <div class="music-player">
+                <div class="playlist-info" id="playlist-info">
+                    <div class="playlist-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polygon points="10 8 16 12 10 16" fill="currentColor"/>
+                        </svg>
+                        <p>Selecciona un estado de ánimo para descubrir playlists</p>
+                    </div>
+                </div>
+                
+                <div class="playlist-details" id="playlist-details" style="display: none;">
+                    <div class="playlist-cover">
+                        <img id="playlist-image" src="" alt="Playlist cover">
+                        <div class="play-overlay" onclick="openPlaylist()">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="5 3 19 12 5 21" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="playlist-meta">
+                        <h3 id="playlist-name">Cargando...</h3>
+                        <p id="playlist-description">Descripción de la playlist</p>
+                        <div class="playlist-stats">
+                            <span id="playlist-tracks">0 canciones</span>
+                            <span>•</span>
+                            <span id="playlist-duration">Duración estimada</span>
+                        </div>
+                        <div class="playlist-actions">
+                            <button class="btn-primary" onclick="openPlaylist()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <polygon points="5 3 19 12 5 21" fill="currentColor"/>
+                                </svg>
+                                Abrir en Spotify
+                            </button>
+                            <button class="btn-secondary" onclick="copyPlaylistLink()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M10 13a5 5 0 0 1-5 5H7a5 5 0 0 1-5 5v1a5 5 0 0 1 5 5h10a5 5 0 0 1 5-5v-1a5 5 0 0 1-5-5z"/>
+                                    <path d="m7 11.5 3.5 3.5 0 0 1 5.5v-1a1 1 0 0 1-1-1h-2a1 1 0 0 1-1-1v-1a1 1 0 0 1-1-1h2a1 1 0 0 1 1 1v1a1 1 0 0 1 1 1h2a1 1 0 0 1 1 1v1a1 1 0 0 1 1 1h-2a1 1 0 0 1-1-1v-1a1 1 0 0 1-1-1z"/>
+                                </svg>
+                                Copiar Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="music-loading" id="music-loading" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Buscando las mejores playlists para ti...</p>
+            </div>
+        </section>
+
+        <!-- NEWS SECTION -->
+        <section id="section-news" class="section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Noticias Financieras</h1>
+                    <p class="page-subtitle">Mantente informado sobre mercados y criptomonedas</p>
+                </div>
+                <button class="btn-secondary" onclick="refreshNews()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M1 4v6h6M23 20v-6h-6"/>
+                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 0 3.51 15"/>
+                    </svg>
+                    Actualizar
+                </button>
+            </div>
+
+            <!-- News Loading -->
+            <div class="news-loading" id="news-loading" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Cargando noticias financieras...</p>
+            </div>
+
+            <!-- News Content -->
+            <div class="news-content" id="news-content">
+                <!-- Business News -->
+                <div class="news-section">
+                    <div class="news-header">
+                        <h3 class="news-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2L2 7v10c0 1.1.9 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10"/>
+                            </svg>
+                            Noticias de Negocios
+                        </h3>
+                        <span class="news-count" id="business-count">0 artículos</span>
+                    </div>
+                    <div class="news-grid" id="business-news">
+                        <!-- News items will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Crypto News -->
+                <div class="news-section">
+                    <div class="news-header">
+                        <h3 class="news-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2-2-4" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Noticias de Criptomonedas
+                        </h3>
+                        <span class="news-count" id="crypto-count">0 artículos</span>
+                    </div>
+                    <div class="news-grid" id="crypto-news">
+                        <!-- News items will be loaded here -->
+                    </div>
+                </div>
             </div>
         </section>
     </main>

@@ -25,6 +25,16 @@ function showSection(sectionId, el) {
     if (el) el.classList.add('active');
     if (sectionId === 'dashboard') loadDashboard();
     if (sectionId === 'transactions') loadAllTransactions();
+    if (sectionId === 'music') {
+        // Auto-select focus mood when music section opens
+        if (!currentPlaylist) {
+            selectMood('focus', document.querySelector('[data-mood="focus"]'));
+        }
+    }
+    if (sectionId === 'news') {
+        // Auto-load news when news section opens
+        loadNews();
+    }
 }
 
 // ── CATEGORY ICONS ──
@@ -390,6 +400,186 @@ function sendExample(el) {
 
 function escapeHtml(text) {
     return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ── MUSIC FUNCTIONS ──
+let currentMood = 'focus';
+let currentPlaylist = null;
+
+function selectMood(mood, el) {
+    currentMood = mood;
+    
+    // Update UI
+    document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    
+    // Show loading
+    document.getElementById('playlist-info').style.display = 'none';
+    document.getElementById('playlist-details').style.display = 'none';
+    document.getElementById('music-loading').style.display = 'block';
+    
+    // Fetch playlist
+    fetch(`/api/music/focus?mood=${mood}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('music-loading').style.display = 'none';
+            
+            if (data.error) {
+                document.getElementById('playlist-info').style.display = 'block';
+                document.getElementById('playlist-details').style.display = 'none';
+                return;
+            }
+            
+            currentPlaylist = data;
+            displayPlaylist(data);
+        })
+        .catch(error => {
+            console.error('Error fetching playlist:', error);
+            document.getElementById('music-loading').style.display = 'none';
+            document.getElementById('playlist-info').style.display = 'block';
+        });
+}
+
+function displayPlaylist(playlist) {
+    document.getElementById('playlist-info').style.display = 'none';
+    document.getElementById('playlist-details').style.display = 'block';
+    
+    // Update playlist info
+    document.getElementById('playlist-name').textContent = playlist.name;
+    document.getElementById('playlist-description').textContent = playlist.description || 'Playlist perfecta para tu sesión de enfoque';
+    document.getElementById('playlist-tracks').textContent = `${playlist.tracks} canciones`;
+    document.getElementById('playlist-duration').textContent = `${Math.ceil(playlist.tracks * 3.5 / 60)} min`;
+    
+    // Update image
+    const img = document.getElementById('playlist-image');
+    if (playlist.image) {
+        img.src = playlist.image;
+        img.style.display = 'block';
+    } else {
+        img.style.display = 'none';
+    }
+}
+
+function openPlaylist() {
+    if (currentPlaylist && currentPlaylist.url) {
+        window.open(currentPlaylist.url, '_blank');
+    }
+}
+
+function refreshPlaylist() {
+    selectMood(currentMood, document.querySelector(`[data-mood="${currentMood}"]`));
+}
+
+function copyPlaylistLink() {
+    if (currentPlaylist && currentPlaylist.url) {
+        navigator.clipboard.writeText(currentPlaylist.url)
+            .then(() => {
+                // Show feedback
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20 6L9 17l-5-5"/>
+                        <path d="M16 10h4M4 12h4"/>
+                    </svg>
+                    ¡Copiado!
+                `;
+                btn.style.background = 'var(--green)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            })
+            .catch(err => {
+                console.error('Error al copiar:', err);
+            });
+    }
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// ── NEWS FUNCTIONS ──
+function loadNews() {
+    console.log('Cargando noticias...');
+    document.getElementById('news-loading').style.display = 'block';
+    document.getElementById('news-content').style.display = 'none';
+    
+    fetch('/api/news/financial')
+        .then(response => {
+            console.log('Respuesta recibida:', response);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Datos procesados:', data);
+            document.getElementById('news-loading').style.display = 'none';
+            document.getElementById('news-content').style.display = 'grid';
+            
+            // Load business news
+            const businessNews = data.business_news || [];
+            console.log('Business news:', businessNews);
+            const businessContainer = document.getElementById('business-news');
+            document.getElementById('business-count').textContent = `${businessNews.length} artículos`;
+            
+            businessContainer.innerHTML = businessNews.map(news => createNewsItem(news)).join('');
+            
+            // Load crypto news
+            const cryptoNews = data.crypto_news || [];
+            console.log('Crypto news:', cryptoNews);
+            const cryptoContainer = document.getElementById('crypto-news');
+            document.getElementById('crypto-count').textContent = `${cryptoNews.length} artículos`;
+            
+            cryptoContainer.innerHTML = cryptoNews.map(news => createNewsItem(news)).join('');
+        })
+        .catch(error => {
+            console.error('Error loading news:', error);
+            document.getElementById('news-loading').style.display = 'none';
+            showNotification('Error al cargar noticias', 'error');
+        });
+}
+
+function createNewsItem(news) {
+    const date = new Date(news.publishedAt).toLocaleDateString('es-MX', { 
+        month: 'short', 
+        day: 'numeric' 
+    });
+    
+    return `
+        <div class="news-item" onclick="openNews('${news.url}')">
+            <h4 class="news-item-title">${escapeHtml(news.title)}</h4>
+            <div class="news-item-meta">
+                <span class="news-source">${escapeHtml(news.source)}</span>
+                <span class="news-date">${date}</span>
+            </div>
+        </div>
+    `;
+}
+
+function openNews(url) {
+    window.open(url, '_blank');
+}
+
+function refreshNews() {
+    loadNews();
+    showNotification('Noticias actualizadas', 'success');
 }
 
 // ── INIT ──

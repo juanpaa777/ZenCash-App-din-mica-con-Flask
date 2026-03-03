@@ -4,10 +4,10 @@ from mysql.connector import Error
 import json
 import re
 from datetime import datetime, timedelta
-import google.generativeai as genai
+import google.genai as genai
 import os
 from dotenv import load_dotenv
-from services import StreamingService, NewsService, CurrencyService, MusicSessionService
+from services import StreamingService, NewsService, CurrencyService
 
 # Cargar variables de entorno
 load_dotenv()
@@ -28,8 +28,8 @@ news_service = NewsService()
 currency_service = CurrencyService()
 
 # Configure Gemini AI
-genai.configure(api_key=os.getenv('GEMINI_API_KEY', 'AIzaSyBYuE9ZcxJ6qex0MjowXnAUdOjM59Cvcek'))
-model = genai.GenerativeModel('gemini-2.0-flash-exp')
+api_key = os.getenv('GEMINI_API_KEY', 'AIzaSyBYuE9ZcxJ6qex0MjowXnAUdOjM59Cvcek')
+client = genai.Client(api_key=api_key)
 
 def get_db():
     try:
@@ -110,7 +110,10 @@ Tu tarea:
 Responde siempre en español."""
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="models/gemini-2.5-flash",
+            contents=prompt
+        )
         response_text = response.text
         
         transaction_data = None
@@ -215,14 +218,6 @@ def get_focus_music():
     """Obtener playlist de enfoque"""
     mood = request.args.get('mood', 'focus')
     playlist = streaming_service.get_focus_playlist(mood)
-    
-    # Crear sesión de música si hay playlist
-    if playlist:
-        conn = get_db()
-        if conn:
-            music_service = MusicSessionService(conn)
-            music_service.create_music_session(mood, playlist['url'])
-            conn.close()
     
     return jsonify(playlist or {'error': 'Servicio de música no configurado'})
 
